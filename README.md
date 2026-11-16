@@ -8,7 +8,7 @@ Repository này dành cho **bộ cài và hướng dẫn sử dụng**, không c
 
 **[Mở trang tải bản mới nhất](https://github.com/duylk-nhtc/JigTest-Releases/releases/latest)**
 
-Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.1.3.exe`**.
+Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.1.4.exe`**.
 
 Không tải **Source code (zip)** hoặc **Source code (tar.gz)** để cài ứng dụng. Hai file đó do GitHub tự tạo, không phải bộ cài.
 
@@ -64,7 +64,7 @@ Trong lúc chờ JIG, thanh tiến trình có thể chạy không xác định p
 | Decode | `NJP1-DECODE-v1` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 08 |
 | Jitter | `NJP1-SYNC-v1` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 06 hoặc 07 |
 
-**Decode/Jitter:** nhập ID rồi nhấn START vật lý. App chờ 5 giây, đo 38.4 MHz và 2 Hz, lặp đủ 3 lần với 2 chu kỳ POWER/OFF (ACK rồi giữ 3 giây) và POWER/ON (ACK rồi chờ 5 giây). Chỉ gửi RESULT sau cùng. Firmware phải hỗ trợ POWER/POWERACK; driver và SDK Hantek x64 cài riêng. Cả hai sản phẩm dùng CH1 cho 38.4 MHz, CH2 cho 2 Hz và đầu dò x1 từ v1.1.1. Cần kiểm chứng băng thông đầu dò x1 tại 38.4 MHz, không mặc định Vmax chính xác ngoài băng thông.
+**Decode/Jitter:** nhập ID rồi nhấn START vật lý. App chờ 5 giây, đo 38.4 MHz và 2 Hz, lặp đủ 3 lần với 2 chu kỳ POWER/OFF (ACK rồi giữ 3 giây) và POWER/ON (ACK rồi chờ 5 giây). Chỉ gửi RESULT sau cùng. Firmware phải hỗ trợ POWER/POWERACK và chờ `ACK|*` trước khi bắt đầu test. Từ v1.1.4, SDK Hantek x64 đi kèm bộ cài; driver USB Hantek vẫn cài riêng. LOL/LOS được đánh giá ở cả 3 vòng, chỉ một vòng lỗi thì kết quả cuối FAIL. Cả hai sản phẩm dùng CH1 cho 38.4 MHz, CH2 cho 2 Hz và đầu dò x1 từ v1.1.1. Cần kiểm chứng băng thông đầu dò x1 tại 38.4 MHz, không mặc định Vmax chính xác ngoài băng thông.
 
 **Giới hạn Vota:** còn cần server ngưỡng, bảng lệnh firmware và luồng khởi động được kỹ thuật viên xác nhận.
 
@@ -105,6 +105,12 @@ Nâng cấp cùng thư mục thay thế ứng dụng cũ, không tạo hai app c
 Phiên bản được thể hiện trong tên cửa sổ và tiêu đề ứng dụng từ bản 1.0.5, ví dụ **Jig test v1.0.5**.
 
 ## Lịch sử phiên bản
+
+### v1.1.4 — 16/11/2026
+
+- Đóng gói SDK Hantek x64 đi kèm; app tự tìm DLL nội bộ, không cần khai báo đường dẫn trên từng máy. Máy đích vẫn cần driver USB Hantek tương thích.
+- Ghi nhận LOL/LOS sau mỗi vòng đo 38.4 MHz và 2 Hz; một vòng không đạt thì kết quả cuối FAIL. Mỗi vòng cần dữ liệu GPIO riêng, không dùng lại dữ liệu vòng trước.
+- Khi nhận START từ JIG, chỉ gửi `ACK|*` sau khi ID hợp lệ và app chấp nhận lượt test. Áp dụng Ethernet, Decode và Jitter; không gửi ACK nếu chưa đủ điều kiện hoặc với START bật nguồn trong lượt đo đang chạy.
 
 ### v1.1.3 — 13/11/2026
 
