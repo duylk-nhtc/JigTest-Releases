@@ -8,7 +8,7 @@ Repository này dành cho **bộ cài và hướng dẫn sử dụng**, không c
 
 **[Mở trang tải bản mới nhất](https://github.com/duylk-nhtc/JigTest-Releases/releases/latest)**
 
-Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.1.4.exe`**.
+Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.2.1.exe`**.
 
 Không tải **Source code (zip)** hoặc **Source code (tar.gz)** để cài ứng dụng. Hai file đó do GitHub tự tạo, không phải bộ cài.
 
@@ -61,10 +61,10 @@ Trong lúc chờ JIG, thanh tiến trình có thể chạy không xác định p
 |---|---|---|
 | Ethernet | `JIG-ETH-01` | LAN link và IPv4; đã có luồng START/STOP vật lý |
 | Vota | `JIG-VOTA-01` | 8 mục: Initialize ISP3080, LED, Motion Sensor, Serial ID, MAC ID, Battery Voltage, Battery Charging, SOS |
-| Decode | `NJP1-DECODE-v1` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 08 |
-| Jitter | `NJP1-SYNC-v1` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 06 hoặc 07 |
+| Decode | `JIG-DECODE-v1` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 08 |
+| Jitter | `JIG-SYNC_BASE-01` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 06 hoặc 07 |
 
-**Decode/Jitter:** nhập ID rồi nhấn START vật lý. App chờ 5 giây, đo 38.4 MHz và 2 Hz, lặp đủ 3 lần với 2 chu kỳ POWER/OFF (ACK rồi giữ 3 giây) và POWER/ON (ACK rồi chờ 5 giây). Chỉ gửi RESULT sau cùng. Firmware phải hỗ trợ POWER/POWERACK và chờ `ACK|*` trước khi bắt đầu test. Từ v1.1.4, SDK Hantek x64 đi kèm bộ cài; driver USB Hantek vẫn cài riêng. LOL/LOS được đánh giá ở cả 3 vòng, chỉ một vòng lỗi thì kết quả cuối FAIL. Cả hai sản phẩm dùng CH1 cho 38.4 MHz, CH2 cho 2 Hz và đầu dò x1 từ v1.1.1. Cần kiểm chứng băng thông đầu dò x1 tại 38.4 MHz, không mặc định Vmax chính xác ngoài băng thông.
+**Decode/Jitter:** cắm cả JIG và Hantek USB, nhập ID rồi nhấn **START vật lý trên JIG**. App phản hồi `EVT|ACK`, thực hiện `POWER|OFF` (giữ 3 giây) → `POWER|ON` (chờ 3 giây), đo **38.4 MHz** trên CH1 (3 mẫu đạt; nếu lệch ngưỡng tự power-cycle thử lại tối đa 3 lần, sau 3 lần Fail vẫn tiếp tục đo 2 Hz) → chờ 3 giây → đo **2 Hz** trên CH2 (11 mẫu, kích sườn lên 2.13 V Normal sweep, 3 mẫu lỗi = Fail) → đọc `DATA|*` (`LOL`/`LOS`) → gửi `RESULT|PASS` (chỉ khi đạt 4/4 mục) hoặc `RESULT|FAIL`. Nhấn **STOP vật lý** (`EVT|STOP`) khi đang test sẽ hủy lượt (`STOPPED`), khi đã có kết quả sẽ xóa ngay màn hình kết quả giống phím **Space** (phím Space còn gửi `CLEAR|*` xuống JIG). SDK Hantek x64 đi kèm bộ cài; driver USB Hantek cài riêng. Cả hai dùng đầu dò x1, 20 ns/div, 1 GS/s (CH1 cho 38.4 MHz, CH2 cho 2 Hz).
 
 **Giới hạn Vota:** còn cần server ngưỡng, bảng lệnh firmware và luồng khởi động được kỹ thuật viên xác nhận.
 
@@ -105,6 +105,13 @@ Nâng cấp cùng thư mục thay thế ứng dụng cũ, không tạo hai app c
 Phiên bản được thể hiện trong tên cửa sổ và tiêu đề ứng dụng từ bản 1.0.5, ví dụ **Jig test v1.0.5**.
 
 ## Lịch sử phiên bản
+
+### v1.2.1 — 01/12/2026
+
+- **Đồng nhất Decode (`JIG-DECODE-v1`) và Jitter (`JIG-SYNC_BASE-01`):** chuyển sang luồng đo 1 lượt nhanh và ổn định: `EVT|START` → `EVT|ACK` → `POWER|OFF` (3s) → `POWER|ON` (3s) → đo `38.4 MHz` (3 mẫu đạt, tự power-cycle thử lại tối đa 3 lần nếu lệch ngưỡng; hiển thị giá trị trung bình) → chờ 3s → đo `2 Hz` (11 mẫu, 3 mẫu lỗi = Fail) → đọc `DATA|*` (`LOL`/`LOS`) → gửi `RESULT|PASS/FAIL` (chỉ PASS khi đạt 4/4 mục).
+- **Cải thiện đo Hantek:** thống nhất cấu hình đơn kênh 1 GS/s, `20 ns/div` (CH1 `0.5 V/div` trig 0 V cho 38.4 MHz; CH2 `1 V/div` trig 2.13 V Normal sweep cho 2 Hz, khóa sườn lên và tự chụp snapshot khi mất xung). Tự phát hiện trạng thái cắm/rút Hantek khi rảnh và chặn START nếu chưa kết nối Hantek.
+- **Đơn giản hóa nút STOP cứng cho Decode/Jitter:** bỏ `EVT|CLEAR`; một lệnh `EVT|STOP` duy nhất từ JIG sẽ dừng lượt nếu đang chạy, hoặc xóa ngay kết quả (`PASS`/`FAIL`/`STOPPED`/`NO RESULT`) nếu đang rảnh. Phím `Space` vẫn xóa kết quả và gửi `CLEAR|*` xuống JIG.
+- **Cập nhật giao diện & dọn dẹp mã nguồn:** bỏ đánh số `1. 2. 3. 4.` ở danh sách mục kiểm tra, gom cấu hình JIG và helper UI dùng chung cho dễ bảo trì, giữ nguyên tương thích nâng cấp tại chỗ và cấu hình trạm.
 
 ### v1.1.4 — 16/11/2026
 
@@ -193,6 +200,7 @@ Phiên bản được thể hiện trong tên cửa sổ và tiêu đề ứng d
 Theo cấu hình mặc định, log và kết quả nằm trong thư mục `data` cạnh cấu hình ở vị trí cài app:
 
 - `results_eth.csv`: kết quả Ethernet.
+- `results_decode_scope.csv`, `results_jitter_scope.csv`: kết quả Decode và Jitter.
 - `results.jsonl`: kết quả chi tiết theo từng dòng JSON.
 - `application.log`: log ứng dụng.
 - `threshold_cache.json`: cache ngưỡng khi sử dụng chức năng ngưỡng HTTP.
