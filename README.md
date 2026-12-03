@@ -8,7 +8,7 @@ Repository này dành cho **bộ cài và hướng dẫn sử dụng**, không c
 
 **[Mở trang tải bản mới nhất](https://github.com/duylk-nhtc/JigTest-Releases/releases/latest)**
 
-Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.2.2.exe`**.
+Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.2.3.exe`**.
 
 Không tải **Source code (zip)** hoặc **Source code (tar.gz)** để cài ứng dụng. Hai file đó do GitHub tự tạo, không phải bộ cài.
 
@@ -51,7 +51,7 @@ Bộ cài hiện chưa được ký số; Windows có thể hiển thị cảnh 
 5. Nhấn **STOP vật lý trên JIG** để dừng lượt; app hiển thị **STOPPED**, không tự tạo kết quả nghiệm thu.
 6. Sau khi có PASS/FAIL, nhấn **STOP trên JIG** hoặc **Space** để xóa ID, Overall, checklist, tiến trình và đồ thị, đưa con trỏ về ô ID. Space vẫn dùng được khi không chạy test. Lịch sử kết quả đã lưu không bị xóa.
 
-Trong lúc chờ JIG, thanh tiến trình có thể chạy không xác định phần trăm. Quá thời gian chờ mặc định 70 giây sẽ hiển thị **NO RESULT**, không tự coi thiết bị là FAIL; firmware có thể vẫn đang test.
+Trong lúc chờ JIG, thanh tiến trình có thể chạy không xác định phần trăm. Quá thời gian chờ mặc định 70 giây, app tự gửi `EVT|STOP` về JIG và hiển thị **NO RESULT**, không tự coi thiết bị là FAIL.
 
 **LAN/IP PASS không có nghĩa là truy cập Internet thành công.** App hiện không kiểm tra DNS hoặc kết nối Internet của thiết bị đang test.
 
@@ -64,7 +64,7 @@ Trong lúc chờ JIG, thanh tiến trình có thể chạy không xác định p
 | Decode | `JIG-DECODE-v1` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 08 |
 | Jitter | `JIG-SYNC_BASE-01` | 38.4 MHz, 2 Hz, LOL và LOS; ID 10 chữ số đầu 06 hoặc 07 |
 
-**Decode/Jitter:** cắm cả JIG và Hantek USB, nhập ID rồi nhấn **START vật lý trên JIG**. App phản hồi `EVT|ACK`, thực hiện `POWER|OFF` (giữ 3 giây) → `POWER|ON` (chờ 3 giây), đo **38.4 MHz** trên CH1 (3 mẫu đạt; nếu lệch ngưỡng tự power-cycle thử lại tối đa 3 lần, sau 3 lần Fail vẫn tiếp tục đo 2 Hz) → chờ 3 giây → đo **2 Hz** trên CH2 (11 mẫu, kích sườn lên 2.13 V Normal sweep, 3 mẫu lỗi = Fail) → đọc `DATA|*` (`LOL`/`LOS`) → gửi `RESULT|PASS` (chỉ khi đạt 4/4 mục) hoặc `RESULT|FAIL`. Nhấn **STOP vật lý** (`EVT|STOP`) khi đang test sẽ hủy lượt (`STOPPED`), khi đã có kết quả sẽ xóa ngay màn hình kết quả giống phím **Space** (phím Space còn gửi `CLEAR|*` xuống JIG). SDK Hantek x64 đi kèm bộ cài; driver USB Hantek cài riêng. Cả hai dùng đầu dò x1, 20 ns/div, 1 GS/s (CH1 cho 38.4 MHz, CH2 cho 2 Hz).
+**Decode/Jitter:** cắm cả JIG và Hantek USB, nhập ID rồi nhấn **START vật lý trên JIG**. App phản hồi `EVT|ACK`, thực hiện `POWER|OFF` (giữ 3 giây) → `POWER|ON` (chờ 3 giây), đo **38.4 MHz** trên CH1 (3 mẫu đạt; nếu lệch ngưỡng hoặc mất sóng tự power-cycle thử lại tối đa 3 lần, sau 3 lần Fail vẫn tiếp tục đo 2 Hz) → chờ 3 giây → đo **2 Hz** trên CH2 (15 mẫu, DC coupling, kích sườn lên 1.5 V Normal sweep, 4 mẫu lỗi = Fail) → đọc `DATA|*` (`LOL`/`LOS`) → gửi `RESULT|PASS` (chỉ khi đạt 4/4 mục) hoặc `RESULT|FAIL`. Nhấn **STOP vật lý** (`EVT|STOP`) khi đang test sẽ hủy lượt (`STOPPED`), khi đã có kết quả sẽ xóa ngay màn hình kết quả giống phím **Space** (phím Space còn gửi `CLEAR|*` xuống JIG); nếu app tự hủy lượt do lỗi/timeout hoặc đóng app giữa lượt, app chủ động gửi `EVT|STOP` về JIG và không gửi `RESULT`. SDK Hantek x64 đi kèm bộ cài; driver USB Hantek cài riêng. Cả hai dùng đầu dò x1, 20 ns/div, 1 GS/s (CH1 cho 38.4 MHz, CH2 cho 2 Hz).
 
 **Giới hạn Vota:** còn cần server ngưỡng, bảng lệnh firmware và luồng khởi động được kỹ thuật viên xác nhận.
 
@@ -105,6 +105,14 @@ Nâng cấp cùng thư mục thay thế ứng dụng cũ, không tạo hai app c
 Phiên bản được thể hiện trong tên cửa sổ và tiêu đề ứng dụng từ bản 1.0.5, ví dụ **Jig test v1.0.5**.
 
 ## Lịch sử phiên bản
+
+### v1.2.3 — 03/12/2026
+
+- **Chủ động gửi `EVT|STOP` về JIG khi app dừng/lỗi giữa lượt:** áp dụng cho cả Decode/Jitter và Ethernet khi xảy ra lỗi Hantek, timeout, lỗi `POWERACK`/`DATA` hoặc khi đóng ứng dụng giữa lượt test (app đẩy nốt `EVT|STOP` trước khi đóng cổng COM để JIG ngắt nguồn DUT, không gửi `RESULT`).
+- **Ổn định đo Hantek `38.4 MHz` và `2 Hz` (Decode & Jitter):**
+  - **`38.4 MHz`:** bổ sung chụp Auto-snapshot dự phòng khi trigger timeout, giúp DUT mất sóng vẫn thử đủ 3 lần power-cycle rồi Fail gọn thay vì báo lỗi thiết bị đo.
+  - **`2 Hz`:** chuyển sang **DC coupling**, ngưỡng kích sườn lên **1.5 V** (Normal sweep), tăng lên **15 mẫu** (**4 mẫu lỗi = Fail**, cho phép tối đa 3 mẫu nhiễu), tính chu kỳ theo mốc kích thực (`last_trigger_time`), ổn định thời gian đóng relay và căn giữa sườn lên trên biểu đồ.
+- **Cảnh báo vận hành rõ ràng hơn & làm gọn giao diện:** ẩn dòng thông số phụ thừa dưới biểu đồ Hantek; nâng cỡ chữ và mã màu rõ ràng cho thông báo trạng thái/lỗi (chưa cắm Hantek, chưa nhập hoặc sai Device ID, chưa kết nối JIG) và bật hộp thoại cảnh báo khi bấm `START` lúc chưa đủ điều kiện.
 
 ### v1.2.2 — 03/12/2026
 
