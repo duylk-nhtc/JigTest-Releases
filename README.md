@@ -8,7 +8,7 @@ Repository này dành cho **bộ cài và hướng dẫn sử dụng**, không c
 
 **[Mở trang tải bản mới nhất](https://github.com/duylk-nhtc/JigTest-Releases/releases/latest)**
 
-Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.2.1.exe`**.
+Trong phần **Assets**, tải file có tên `JigTest-Setup-<version>.exe`, bản hiện tại **`JigTest-Setup-1.2.2.exe`**.
 
 Không tải **Source code (zip)** hoặc **Source code (tar.gz)** để cài ứng dụng. Hai file đó do GitHub tự tạo, không phải bộ cài.
 
@@ -22,7 +22,7 @@ Không tải **Source code (zip)** hoặc **Source code (tar.gz)** để cài �
 
 Máy đích **không cần cài Python, pip hoặc các thư viện Python**. Bộ cài đã kèm môi trường chạy.
 
-> **Driver cài riêng:** bộ cài 1.0.4 phát hành không kèm driver và bản 1.0.5 không tự cài driver USB-COM. Nếu Windows không nhận cổng COM, liên hệ kỹ thuật viên hoặc cài driver từ nhà sản xuất chip/Windows Update. Không dùng driver từ nguồn không rõ ràng.
+> **Driver USB-COM đi kèm (tùy chọn từ v1.2.1):** bộ cài kèm tùy chọn cài driver chính hãng có chữ ký số **CH340/CH341** và **CP2102** (hỏi quyền Administrator/UAC một lần khi chọn cài; vẫn giữ app cài theo tài khoản người dùng). Driver USB Hantek vẫn cài riêng nếu đo Decode/Jitter.
 
 ## Cài đặt lần đầu
 
@@ -106,11 +106,17 @@ Phiên bản được thể hiện trong tên cửa sổ và tiêu đề ứng d
 
 ## Lịch sử phiên bản
 
+### v1.2.2 — 03/12/2026
+
+- **Hỗ trợ lệnh mới cho JIG Ethernet (`JIG-ETH-01`):** nhận **`EVT|START`** (trả về **`EVT|ACK`**) và **`EVT|STOP`** (dừng lượt khi đang chạy hoặc xóa ngay kết quả khi rảnh), đồng nhất giao thức nút cứng với Decode/Jitter; vẫn giữ tương thích ngược với firmware LAN cũ (`START_TEST|*` → `ACK|*` và `STOP_TEST|*`).
+- **Bộ cài gọn hơn:** làm gọn nhãn chọn cài driver USB-COM thành `Install USB-COM drivers (CH340/CH341, CP2102)`.
+
 ### v1.2.1 — 01/12/2026
 
 - **Đồng nhất Decode (`JIG-DECODE-v1`) và Jitter (`JIG-SYNC_BASE-01`):** chuyển sang luồng đo 1 lượt nhanh và ổn định: `EVT|START` → `EVT|ACK` → `POWER|OFF` (3s) → `POWER|ON` (3s) → đo `38.4 MHz` (3 mẫu đạt, tự power-cycle thử lại tối đa 3 lần nếu lệch ngưỡng; hiển thị giá trị trung bình) → chờ 3s → đo `2 Hz` (11 mẫu, 3 mẫu lỗi = Fail) → đọc `DATA|*` (`LOL`/`LOS`) → gửi `RESULT|PASS/FAIL` (chỉ PASS khi đạt 4/4 mục).
 - **Cải thiện đo Hantek:** thống nhất cấu hình đơn kênh 1 GS/s, `20 ns/div` (CH1 `0.5 V/div` trig 0 V cho 38.4 MHz; CH2 `1 V/div` trig 2.13 V Normal sweep cho 2 Hz, khóa sườn lên và tự chụp snapshot khi mất xung). Tự phát hiện trạng thái cắm/rút Hantek khi rảnh và chặn START nếu chưa kết nối Hantek.
 - **Đơn giản hóa nút STOP cứng cho Decode/Jitter:** bỏ `EVT|CLEAR`; một lệnh `EVT|STOP` duy nhất từ JIG sẽ dừng lượt nếu đang chạy, hoặc xóa ngay kết quả (`PASS`/`FAIL`/`STOPPED`/`NO RESULT`) nếu đang rảnh. Phím `Space` vẫn xóa kết quả và gửi `CLEAR|*` xuống JIG.
+- **Tích hợp tùy chọn cài driver USB-COM (CH340/CH341 & CP2102):** đóng gói driver gốc có chữ ký số WHQL/Authenticode hợp lệ (`CH341SER` v4.0 và `CP210x` v11.6.0.420) vào bộ cài; khi tích chọn ở bước cài đặt, bộ cài gọi `pnputil` một lần qua UAC để cài cả hai driver (không ảnh hưởng vị trí cài per-user hay cấu hình/dữ liệu cũ, không gỡ driver khi uninstall).
 - **Cập nhật giao diện & dọn dẹp mã nguồn:** bỏ đánh số `1. 2. 3. 4.` ở danh sách mục kiểm tra, gom cấu hình JIG và helper UI dùng chung cho dễ bảo trì, giữ nguyên tương thích nâng cấp tại chỗ và cấu hình trạm.
 
 ### v1.1.4 — 16/11/2026
